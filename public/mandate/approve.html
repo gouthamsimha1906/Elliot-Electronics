@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Approve Mandate</title>
+  <style>
+    body{font-family:system-ui,Arial;background:#f6f8fa;padding:40px}
+    .card{max-width:700px;margin:40px auto;padding:20px;border-radius:8px;background:white;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#00c9a7;color:#002;cursor:pointer;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Approve Mandate</h2>
+    <p id="msg">Loading order...</p>
+    <div style="margin-top:18px">
+      <button id="approveBtn">Approve Mandate (Simulate UPI approval)</button>
+    </div>
+  </div>
+
+  <script>
+    // read ?order= from URL
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get('order');
+    const msg = document.getElementById('msg');
+    if (!orderId) {
+      msg.innerText = 'Order ID missing in URL.';
+      document.getElementById('approveBtn').disabled = true;
+    } else {
+      msg.innerHTML = 'Order ID: <strong>' + orderId + '</strong><br>Click Approve to mark the mandate as approved in the system.';
+    }
+
+    document.getElementById('approveBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/mandate/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ orderId })
+        });
+        const json = await res.json();
+        if (res.ok) {
+          msg.innerHTML = 'Mandate approved ✅ — order status updated.<br>Order ID: ' + orderId;
+        } else {
+          msg.innerText = 'Error: ' + (json.error || 'server error');
+        }
+      } catch (err) {
+        msg.innerText = 'Network error — could not call server.';
+      }
+    });
+  </script>
+</body>
+</html>

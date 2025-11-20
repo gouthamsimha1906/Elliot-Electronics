@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ELLIOT ELECTRONICS — Market Lights & Signage Solutions</title>
+  <meta name="description" content="ELLIOT ELECTRONICS manufactures LED signboards, fire-exit signages and Market Lights for vegetable vendors — buy with easy instalments.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- =========================
+       STYLES: variables, layout, animations
+       ========================= -->
+  <style>
+    :root{
+      --bg-900:#061024;
+      --bg-800:#071426;
+      --card: rgba(255,255,255,0.02);
+      --accent: #00c9a7;
+      --muted:#9aa6b2;
+      --glass: rgba(255,255,255,0.03);
+      --maxw:1200px;
+      --radius:12px;
+      --ease: cubic-bezier(.2,.9,.2,1);
+      --text:#e6eef6;
+    }
+    /* reset & base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      color:var(--text);
+      background:linear-gradient(180deg,var(--bg-900) 0%, var(--bg-800) 100%);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+    .container{max-width:var(--maxw);margin:0 auto;padding:28px}
+
+    /* header */
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-logo{height:56px;width:auto;border-radius:6px;object-fit:contain;transition:transform .35s var(--ease),filter .35s var(--ease)}
+    .brand-logo:hover{transform:scale(1.05) rotate(-1deg);filter:drop-shadow(0 10px 22px rgba(0,0,0,0.35))}
+    .brand h1{margin:0;font-size:18px;letter-spacing:0.6px}
+    .brand .tagline{font-size:13px;color:var(--muted)}
+
+    nav{display:flex;align-items:center;gap:12px}
+    nav a{color:var(--muted);text-decoration:none;position:relative;padding:6px 8px;border-radius:8px}
+    nav a:hover{color:#fff}
+    nav a::after{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .26s var(--ease)}
+    nav a:hover::after{transform:scaleX(1)}
+
+    .cta{background:var(--accent);color:#012024;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    .cta.secondary{display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:#012024;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+    .cta.secondary:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,201,167,0.12)}
+    .cta.secondary::before{content:"";position:absolute;left:-90%;top:0;width:50%;height:100%;transform:skewX(-18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.35),rgba(255,255,255,0));transition:left .6s var(--ease)}
+    .cta.secondary:hover::before{left:150%}
+    .cta.secondary:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,201,167,0.12)}
+    
+    /* layout */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:start;margin-top:28px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:26px;border-radius:var(--radius);box-shadow:0 10px 30px rgba(2,6,23,0.5)}
+    .eyebrow{color:var(--accent);font-weight:700;font-size:13px}
+    .hero h2{margin:10px 0 8px;font-size:28px}
+    .hero p{color:var(--muted);margin:0 0 18px}
+    .features{display:flex;flex-wrap:wrap;gap:10px}
+    .feature{background:var(--glass);padding:10px 12px;border-radius:10px;font-size:14px;color:var(--muted)}
+
+    .product-card{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+
+    /* product grid */
+    .products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+    .product{background:var(--card);padding:16px;border-radius:12px}
+  .product img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  padding: 6px;
+  background: #071322; /* to give a clean dark frame */
+}
+
+
+    .price{font-weight:800;color:var(--accent);margin-top:8px}
+
+    /* forms & cards */
+    .card{background:var(--card);padding:16px;border-radius:12px}
+    label{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+    textarea{min-height:90px;resize:vertical}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:linear-gradient(rgba(2,4,9,0.6), rgba(2,4,9,0.6));z-index:50}
+    .modal.open{display:grid}
+    .modal-card{width:520px;background:linear-gradient(180deg,#071426,#08182b);padding:20px;border-radius:10px;box-shadow:0 30px 80px rgba(2,6,23,0.7)}
+
+    /* small helpers */
+    .small{font-size:13px;color:var(--muted)}
+    .row{display:flex;gap:12px;align-items:center}
+    .gap{height:12px}
+
+    /* =========================
+       ANIMATIONS & HOVER STYLES
+       ========================= */
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:#012024;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+    .btn:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,201,167,0.12)}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    /* shine */
+    .btn::before{content:"";position:absolute;left:-90%;top:0;width:50%;height:100%;transform:skewX(-18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.35),rgba(255,255,255,0));transition:left .6s var(--ease)}
+    .btn:hover::before{left:150%}
+
+    /* card lift */
+    .card, .product-card, .product{transition:transform .32s var(--ease),box-shadow .32s var(--ease)}
+    .card:hover, .product-card:hover, .product:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 18px 40px rgba(2,6,23,0.45)}
+
+    /* link underline */
+    a{position:relative;color:inherit;text-decoration:none}
+    a::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:0;background:var(--accent);transition:width .25s var(--ease)}
+    a:hover::after{width:100%}
+
+    /* input focus */
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 8px 20px rgba(0,201,167,0.12)}
+
+    /* status pill */
+    .status-pill{padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+    .status-pending{background:#2b3940;color:#fff}
+    .status-mandate{background:#6b4cff;color:#fff}
+    .status-active{background:var(--accent);color:#002}
+
+    /* scroll reveal */
+    .fade-up{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    .stagger > *{opacity:0;transform:translateY(10px);transition:all .5s ease}
+    .stagger.visible > *{opacity:1;transform:translateY(0)}
+    .stagger.visible > *:nth-child(1){transition-delay:.06s}
+    .stagger.visible > *:nth-child(2){transition-delay:.12s}
+    .stagger.visible > *:nth-child(3){transition-delay:.18s}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr 360px}
+      .products{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:720px){
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+      .hero{grid-template-columns:1fr}
+      .product img{height:140px}
+      .products{grid-template-columns:1fr}
+      .brand-logo{height:48px}
+      .modal-card{width:92%}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- header -->
+    <header class="fade-up" data-animate>
+      <div class="brand">
+        <!-- NOTE: your uploaded logo path is used here. If you move logo to public/images/logo.jpg, change the src accordingly -->
+        <img src="images/logo.jpg" alt="ELLIOT ELECTRONICS" class="brand-logo">
+        <div>
+          <h1 style="margin:0">ELLIOT ELECTRONICS</h1>
+          <div class="tagline small">LED Signboards • Safety Signages • Market Lights</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#products">Products</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#contact">Contact</a>
+        <a href="#contact" class="cta secondary" id="buyCTA">Buy Market Lights</a>
+       
+      </nav>
+    </header>
+
+    <!-- hero -->
+    <section class="hero" style="margin-top:20px">
+      <div class="hero-card fade-up" data-animate>
+        <div class="eyebrow">New — Market Lights</div>
+        <h2>Bright, durable & affordable lighting for roadside vendors</h2>
+        <p>Portable LED kits for vegetable and fruit vendors. Low power, IP65 rated, and available on UPI Autopay instalment plans.</p>
+
+        <div class="features" style="margin-top:12px">
+          <div class="feature">Long life LEDs (50,000 hrs)</div>
+          <div class="feature">Low power consumption</div>
+          <div class="feature">Waterproof & dustproof</div>
+          <div class="feature">UPI Autopay / Installments</div>
+        </div>
+
+        <div style="margin-top:18px" class="row">
+          <button class="btn" id="buyNowBtn">Buy on EMI</button>
+          <a class="cta secondary" href="#contact" style="margin-left:12px">Request Quote</a>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:18px;color:var(--muted);font-size:13px">
+          <div>Trusted by local markets</div>
+          <div style="margin-left:auto">Free delivery in city limits</div>
+        </div>
+      </div>
+
+      <div class="fade-up" data-animate>
+        <div class="product-card">
+          <img src="images/ledMarket.png" alt="Market Lights preview" style="width:100%;border-radius:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div>
+              <div style="font-weight:700">Market Lights — Stall Edition</div>
+              <div class="small">Model ML-100 • 12W • IP65</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">₹1,999</div>
+              <div class="small">or ₹400/month for 6 months</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;text-align:center" class="small">Want a custom bulk order? <a href="#contact">Contact us</a></div>
+      </div>
+    </section>
+
+    <!-- products -->
+    <section id="products" class="products fade-up" data-animate>
+      <article class="product">
+        <img src="images/SignBoards.jpg" alt="LED Signboard">
+        <h3>LED Signboards</h3>
+        <p class="small" style="margin:6px 0">Full-colour signboards, remote brightness control, weatherproof.</p>
+        <div class="price">From ₹4,499</div>
+        <div style="margin-top:10px"><a class="btn secondary" href="#contact">Get Quote</a></div>
+      </article>
+
+      <article class="product">
+        <img src="images/fireExit.jpg" alt="Fire Exit Signage">
+        <h3>Fire Exit & Safety Signages</h3>
+        <p class="small" style="margin:6px 0">Compliant emergency signages — glow-in-dark and LED options.</p>
+        <div class="price">From ₹999</div>
+        <div style="margin-top:10px"><a class="btn secondary" href="#contact">Learn More</a></div>
+      </article>
+
+      <article class="product">
+        <img src="images/MarketLt.jpeg" alt="Market Lights">
+        <h3>Market Lights (Featured)</h3>
+        <p class="small" style="margin:6px 0">Compact, bright and affordable — tuned for stalls and markets.</p>
+        <div class="price">₹1,999</div>
+        <div style="margin-top:10px"><button class="btn" id="buyNowBtn2">Buy — Pay in Instalments</button></div>
+      </article>
+    </section>
+
+    <!-- how it works -->
+    <section id="how-it-works" class="fade-up" data-animate style="margin-top:22px;display:grid;grid-template-columns:1fr 360px;gap:18px">
+      <div>
+        <h3>How instalment purchase & UPI Autopay works</h3>
+        <p class="small">We provide a quick flow: select a plan, submit buyer details, we create an order and send a UPI Autopay mandate or schedule payments via the provider. Buyer approves the mandate in their UPI app.</p>
+        <ol class="small" style="color:var(--muted)">
+          <li>Choose Market Lights and click Buy.</li>
+          <li>Enter customer details, select plan, confirm.</li>
+          <li>We send a mandate link — buyer approves once in UPI app.</li>
+          <li>Provider executes instalments per schedule; webhooks confirm payments.</li>
+        </ol>
+      </div>
+
+      <aside class="card">
+        <h4 style="margin-top:0">Why choose Market Lights</h4>
+        <ul class="small" style="color:var(--muted)">
+          <li>Uniform produce illumination</li>
+          <li>Energy efficient — works with powerbanks</li>
+          <li>Robust & weatherproof housing</li>
+          <li>Local service & instalment support</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- testimonials -->
+    <section style="margin-top:22px" class="fade-up stagger" data-animate>
+      <h3>Testimonials</h3>
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div class="card" style="min-width:220px">"Sales increased after installing Market Lights" — Ram, Vendor</div>
+        <div class="card" style="min-width:220px">"Sturdy and bright — worth every rupee" — Anjali, Shop Owner</div>
+      </div>
+    </section>
+
+    <!-- contact + purchase -->
+    <section id="contact" style="margin-top:22px" class="fade-up" data-animate>
+      <div style="display:grid;grid-template-columns:1fr 420px;gap:18px">
+        <div>
+          <h3>Contact & Quote</h3>
+          <p class="small">Tell us what you need and we'll respond with a quote and instalment options.</p>
+
+          <form id="contactForm" action="/api/contact" method="post" class="card">
+            <label for="name">Name</label>
+            <input id="name" name="name" required>
+
+            <label for="phone">Phone / UPI ID</label>
+            <input id="phone" name="phone" required placeholder="e.g., 98765xxxxx or yourupi@bank">
+
+            <label for="message">Message / Requirements</label>
+            <textarea id="message" name="message" rows="4"></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button type="submit" class="btn">Send Request</button>
+              <button type="button" class="btn secondary" id="callUs">Call Us</button>
+            </div>
+          </form>
+
+          <div style="margin-top:12px;color:var(--muted)">Phone: <strong>+91 9246591914</strong></div>
+        </div>
+
+        <div>
+          <h3>Buy Market Lights</h3>
+          <p class="small">Fill details and choose an instalment plan. We'll call to confirm, then send the UPI mandate link.</p>
+
+          <form id="purchaseForm" class="card" action="/api/purchase" method="post">
+            <label for="pname">Customer name</label>
+            <input id="pname" name="pname" required>
+
+            <label for="pphone">Phone</label>
+            <input id="pphone" name="pphone" required>
+
+            <label for="plan">Instalment plan</label>
+            <select id="plan" name="plan">
+              <option value="3" data-monthly="700">3 months — ₹700/month</option>
+              <option value="6" data-monthly="400" selected>6 months — ₹400/month</option>
+              <option value="12" data-monthly="200">12 months — ₹200/month</option>
+            </select>
+
+            <label for="address">Delivery address</label>
+            <textarea id="address" name="address" rows="3"></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" type="submit">Proceed & Get Mandate</button>
+              <a class="btn secondary" href="#how-it-works">How it works</a>
+            </div>
+
+            <div id="purchaseStatus" class="small" style="margin-top:8px"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:30px" class="fade-up" data-animate>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>© <strong>ELLIOT ELECTRONICS</strong> — All rights reserved.</div>
+        <div class="small">Made for small businesses • Supported payment partners: UPI Autopay, Razorpay, PayU, Cashfree</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- modal (confirm purchase) -->
+  <div id="purchaseModal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Confirm Purchase</h3>
+      <div id="modalBody" class="small" style="margin-top:8px;color:var(--muted)"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="confirmPay">Confirm & Send Mandate</button>
+        <button class="btn secondary" id="cancelModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       SCRIPTS: forms, modal, animations, responsiveness helpers
+       ========================= -->
+  <script>
+    // Show admin link only on localhost
+
+    // small helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Scroll reveal using IntersectionObserver
+    (function(){
+      const obs = new IntersectionObserver((entries, o) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            // if staged container, reveal children
+            if (e.target.classList.contains('stagger')) {
+              e.target.querySelectorAll('*').forEach((ch, i) => ch.style.transitionDelay = (i*0.06)+'s');
+            }
+            o.unobserve(e.target);
+          }
+        });
+      }, {threshold:0.14});
+      // observe elements with data-animate
+      $$('[data-animate]').forEach(el => { el.classList.add('fade-up'); obs.observe(el); });
+      // also observe some key blocks
+      $$('section, header, footer, .product, .card').forEach(el => {
+        if (!el.hasAttribute('data-no-animate')) { el.classList.add('fade-up'); obs.observe(el); }
+      });
+    })();
+
+    // Modal and purchase flow
+    const purchaseForm = $('#purchaseForm');
+    const purchaseModal = $('#purchaseModal');
+    const modalBody = $('#modalBody');
+    const confirmBtn = $('#confirmPay');
+    const cancelBtn = $('#cancelModal');
+    const purchaseStatus = $('#purchaseStatus');
+
+    function gatherPurchaseData(){
+      const name = $('#pname').value.trim();
+      const phone = $('#pphone').value.trim();
+      const plan = $('#plan').value;
+      const address = $('#address').value.trim();
+      if(!name || !phone) { alert('Please enter customer name and phone'); return null; }
+      const monthly = parseInt($('#plan').selectedOptions[0].dataset.monthly || '0',10);
+      return { productId:'ML-100', name, phone, plan:parseInt(plan,10), monthly, address };
+    }
+
+    // show modal with summary
+    function openPurchaseModal(){
+      const payload = gatherPurchaseData();
+      if(!payload) return;
+      modalBody.innerHTML = `
+        <div style="color:var(--muted)">
+          <strong>Product:</strong> Market Lights — Stall Edition<br>
+          <strong>Plan:</strong> ${payload.plan} months<br>
+          <strong>Amount:</strong> ₹${payload.monthly} / month<br>
+          <strong>Customer:</strong> ${payload.name} — ${payload.phone}<br>
+          <strong>Delivery:</strong> ${payload.address || 'Not provided'}
+        </div>
+      `;
+      purchaseModal.classList.add('open');
+      purchaseModal.setAttribute('aria-hidden','false');
+    }
+
+    function closeModal(){
+      purchaseModal.classList.remove('open');
+      purchaseModal.setAttribute('aria-hidden','true');
+    }
+
+    // open modal on standard submit
+    purchaseForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      openPurchaseModal();
+    });
+
+    // cancel
+    cancelBtn.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (ev) => { if(ev.key === 'Escape') closeModal(); });
+
+    // confirm & send to backend
+    confirmBtn.addEventListener('click', () => {
+      const payload = gatherPurchaseData();
+      if(!payload) return;
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = 'Sending...';
+
+      fetch('/api/purchase', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      }).then(async r => {
+        confirmBtn.disabled = false; confirmBtn.innerText = 'Confirm & Send Mandate';
+        closeModal();
+        if(r.ok){
+          const data = await r.json().catch(()=>({}));
+          if(data.mandateUrl){
+            purchaseStatus.innerText = 'Mandate sent — ask buyer to approve the UPI mandate in their app.';
+            // open the approval URL (in demo may be example.com or local approve page)
+            window.open(data.mandateUrl, '_blank');
+          } else {
+            purchaseStatus.innerText = 'Order created. We will contact you to complete payment.';
+          }
+        } else {
+          purchaseStatus.innerText = 'Server error creating order. Please call the buyer.';
+        }
+      }).catch(err => {
+        console.error(err);
+        confirmBtn.disabled = false; confirmBtn.innerText = 'Confirm & Send Mandate';
+        purchaseStatus.innerText = 'Network error — try again later.';
+      });
+    });
+
+    // Contact form handler (JSON)
+    const contactForm = $('#contactForm');
+    contactForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const payload = { name: $('#name').value.trim(), phone: $('#phone').value.trim(), message: $('#message').value.trim() };
+      fetch(this.action || '/api/contact', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .then(async r => {
+        if(r.ok){ alert('Request sent — we will contact you soon.'); this.reset(); }
+        else { alert('Could not send request (server).'); }
+      }).catch(()=> alert('Network error — please try again.'));
+    });
+
+    // quick call button
+    $('#callUs').addEventListener('click', ()=> window.location.href = 'tel:+919246591914');
+
+    // quick buy buttons
+    $('#buyNowBtn')?.addEventListener('click', ()=> { window.scrollTo({top: document.getElementById('contact').offsetTop - 40, behavior:'smooth'}); });
+    $('#buyNowBtn2')?.addEventListener('click', ()=> { window.scrollTo({top: document.getElementById('contact').offsetTop - 40, behavior:'smooth'}); });
+
+    // ensure external links open safely (optional)
+    document.querySelectorAll('a[target="_blank"]').forEach(a => a.rel = 'noopener noreferrer');
+  </script>
+</body>
+</html>

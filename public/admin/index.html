@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ELLIOT ELECTRONICS — Admin Panel</title>
+  <style>
+    :root{--bg:#0b1220;--card:#0f1724;--accent:#00c9a7;--muted:#9aa6b2;--glass:rgba(255,255,255,0.03);font-family:Inter,system-ui,Arial}
+    body{margin:0;background:linear-gradient(180deg,#071024 0%, #071826 60%);color:#e6eef6}
+    .wrap{max-width:1200px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:20px}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left;font-size:14px}
+    th{color:var(--muted);font-weight:700}
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--accent);border:0;padding:8px 10px;border-radius:8px;color:#012024;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    input.search{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .small{font-size:13px;color:var(--muted)}
+    .status-pill{padding:6px 8px;border-radius:999px;font-weight:700}
+    .status-pending{background:#2b3940;color:#fff}
+    .status-mandate{background:#6b4cff;color:#fff}
+    .status-active{background:#00c9a7;color:#002}
+    .actions button{margin-right:6px}
+    pre{white-space:pre-wrap;background:rgba(0,0,0,0.2);padding:8px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ELLIOT ELECTRONICS — Admin</h1>
+      <div class="controls">
+        <input id="q" class="search" placeholder="Search by name / phone / order id" />
+        <button id="refresh" class="btn secondary">Refresh</button>
+        <button id="newOrder" class="btn">New Order (Test)</button>
+      </div>
+    </header>
+
+    <section style="margin-top:18px" class="card">
+      <h3 style="margin-top:0">Orders</h3>
+      <div style="overflow:auto;max-height:420px">
+        <table id="ordersTable">
+          <thead>
+            <tr><th>ID</th><th>Customer</th><th>Phone</th><th>Plan</th><th>Monthly</th><th>Address</th><th>Status</th><th>Mandate URL</th><th class="small">Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section style="margin-top:18px" class="card">
+      <h3 style="margin-top:0">Recent Contacts</h3>
+      <div id="contactsArea" style="overflow:auto;max-height:220px"></div>
+    </section>
+
+    <footer style="margin-top:18px;color:var(--muted);font-size:13px">Tip: use this page locally at <code>/admin/</code>. Make sure server routes for <code>/api/admin/orders</code>, <code>/api/admin/contacts</code> and status updates exist on the backend.</footer>
+  </div>
+
+  <script>
+    // Admin frontend: fetch orders and contacts and allow quick actions
+    async function fetchOrders(){
+      const t = document.querySelector('#ordersTable tbody'); t.innerHTML = '<tr><td colspan="9" class="small">Loading...</td></tr>';
+      try{
+        const res = await fetch('/api/admin/orders');
+        if(!res.ok) throw new Error('Failed to fetch');
+        const orders = await res.json();
+        renderOrders(orders);
+      }catch(err){
+        t.innerHTML = '<tr><td colspan="9" class="small">Could not load orders</td></tr>';
+      }
+    }
+
+    async function fetchContacts(){
+      const area = document.getElementById('contactsArea'); area.innerHTML = '<div class="small">Loading...</div>';
+      try{
+        const res = await fetch('/api/admin/contacts'); if(!res.ok) throw new Error('err');
+        const c = await res.json();
+        area.innerHTML = c.map(x=>`<div style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.02)"><strong>${escapeHtml(x.name)}</strong> — <span class="small">${escapeHtml(x.phone)}</span><div class="small">${escapeHtml(x.message||'')}</div></div>`).join('');
+      }catch(e){ area.innerHTML = '<div class="small">Could not load contacts</div>' }
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>\"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\\':'\\\\','"':'&quot;'}[c])); }
+
+    function renderOrders(orders){
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const tbody = document.querySelector('#ordersTable tbody');
+      const rows = orders.filter(o => {
+        if(!q) return true;
+        return (String(o.id).includes(q) || (o.customer_name||'').toLowerCase().includes(q) || (o.phone||'').toLowerCase().includes(q));
+      }).map(o => {
+        const statusClass = o.status==='active'? 'status-active' : (o.status==='mandate_created' ? 'status-mandate' : 'status-pending');
+        return `
+          <tr>
+            <td>${o.id}</td>
+            <td>${escapeHtml(o.customer_name||'')}</td>
+            <td>${escapeHtml(o.phone||'')}</td>
+            <td>${o.plan_months||''}</td>
+            <td>${o.monthly_amount||''}</td>
+            <td>${escapeHtml((o.address||'').slice(0,60))}</td>
+            <td><span class="status-pill ${statusClass}">${escapeHtml(o.status)}</span></td>
+            <td><a href="${escapeHtml(o.provider_mandate_url||'')}" target="_blank" class="small">Open</a></td>
+            <td class="actions small">
+              <button class="btn secondary" data-id="${o.id}" data-action="view">View</button>
+              <button class="btn" data-id="${o.id}" data-action="set-active">Set Active</button>
+              <button class="btn secondary" data-id="${o.id}" data-action="delete">Delete</button>
+            </td>
+          </tr>`;
+      });
+      tbody.innerHTML = rows.length ? rows.join('\n') : '<tr><td colspan="9" class="small">No orders</td></tr>';
+    }
+
+    document.getElementById('refresh').addEventListener('click', ()=>{ fetchOrders(); fetchContacts(); });
+    document.getElementById('q').addEventListener('input', ()=>{ fetchOrders(); });
+    document.getElementById('newOrder').addEventListener('click', async ()=>{
+      // create a quick demo order (for local testing)
+      const demo = { productId:'ML-100', name:'Demo User', phone:'9000000000', plan:6, monthly:400, address:'Demo Address' };
+      await fetch('/api/purchase', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(demo)});
+      await fetchOrders();
+    });
+
+    // delegate actions
+    document.querySelector('#ordersTable tbody').addEventListener('click', async (e)=>{
+      const btn = e.target.closest('button'); if(!btn) return;
+      const id = btn.dataset.id; const action = btn.dataset.action;
+      if(action==='view'){
+        // open order details page
+        const res = await fetch('/api/order/'+id); const ord = await res.json();
+        alert(JSON.stringify(ord, null, 2));
+      }
+      if(action==='set-active'){
+        if(!confirm('Set order '+id+' to active?')) return;
+        await fetch('/api/admin/order/'+id+'/status', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ status:'active' }) });
+        fetchOrders();
+      }
+      if(action==='delete'){
+        if(!confirm('Delete order '+id+'?')) return;
+        await fetch('/api/admin/order/'+id+'/delete', { method:'POST' });
+        fetchOrders();
+      }
+    });
+
+    // initial load
+    fetchOrders(); fetchContacts();
+  </script>
+</body>
+</html>
